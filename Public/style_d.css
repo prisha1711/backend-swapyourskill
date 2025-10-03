@@ -1,0 +1,263 @@
+/* =================================== */
+/* 1. General & Shared Styles          */
+/* =================================== */
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding-top: 80px; 
+    background-color: #f5f2ff; 
+    color: #2e0252; 
+    scroll-behavior: smooth;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+main {
+    flex-grow: 1; 
+}
+
+/* Header/Navbar Styles */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background-color: #4b0082; 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: 80px;
+    box-sizing: border-box;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+header h1 {
+    margin: 0;
+    color: #ffffff;
+}
+
+header nav a {
+    margin-left: 1.5rem;
+    text-decoration: none;
+    color: #ffffff;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+header nav a:hover {
+    color: #d8b0ff; 
+}
+
+/* === BUTTON STYLES === */
+.btn, .btn-light {
+    display: inline-block;
+    padding: 12px 25px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+.btn:hover, .btn-light:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.btn {
+    background-color: #6a0dad; 
+    color: white;
+}
+.btn:hover {
+    background-color: #9b30ff; 
+}
+
+.btn-light {
+    background: #e6ccff; 
+    color: #2e0252; 
+}
+.btn-light:hover {
+    background-color: #d8b0ff; 
+}
+
+/* =================================== */
+/* 2. Dashboard Specific Styles        */
+/* =================================== */
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 2rem;
+    animation: fadeInUp 1s ease forwards;
+}
+
+.dashboard-container h2 {
+    color: #2e0252;
+}
+
+/* grid layout for main dashboard + sidebar */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+/* card style for sections (search, skills, etc.) */
+.dashboard-card {
+    background-color: #ffffff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.dashboard-card h3 {
+    margin-top: 0;
+    color: #6a0dad;
+}
+
+.dashboard-card h4 {
+    color: #3d0075;
+    border-bottom: 1px solid #e6ccff;
+    padding-bottom: 5px;
+    margin-top: 1.5rem;
+}
+
+.dashboard-card ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.dashboard-card li {
+    background-color: #f5f2ff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+/* Search form (from EJS input+button) */
+.search-form {
+    display: flex;
+    gap: 10px;
+}
+.search-form input[type="text"] {
+    flex-grow: 1;
+    padding: 10px;
+    border: 1px solid #d8b0ff;
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+.search-form input[type="text"]:focus {
+    outline: none;
+    border-color: #6a0dad;
+    box-shadow: 0 0 8px rgba(106, 13, 173, 0.3);
+}
+
+/* Recommendations (looped user cards from EJS) */
+.recommendations {
+    margin-top: 3rem;
+}
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+/* User cards for each person rendered by EJS */
+.user-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border: 1px solid #e6ccff;
+}
+.user-card img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1rem;
+    border: 3px solid #e6ccff;
+}
+.user-card h4 {
+    margin: 0.5rem 0;
+    color: #6a0dad;
+}
+.user-card p {
+    font-size: 0.9rem;
+    color: #3d0075;
+    margin: 0.25rem 0;
+}
+
+/* === FOOTER STYLES === */
+footer {
+    padding: 2rem;
+    background-color: #4b0082; 
+    color: white;
+    margin-top: auto; 
+}
+.footer-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    gap: 1rem;
+}
+.footer-links a {
+    color: white;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+.footer-links a:hover {
+    color: #d8b0ff;
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* === RESPONSIVE DESIGN === */
+@media (max-width: 768px) {
+    body {
+        padding-top: 120px; 
+    }
+    header {
+        flex-direction: column;
+        height: auto;
+        padding: 1rem;
+    }
+    header nav {
+        margin-top: 1rem;
+    }
+    header nav a {
+        margin: 0 10px;
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr; 
+    }
+    .footer-content {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+    }
+}
+

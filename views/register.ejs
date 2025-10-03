@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - SwapYourSkill</title>
+  <link rel="stylesheet" href="/registration.css">
+  <link rel="icon" href="https://placehold.co/32x32/6a0dad/ffffff?text=SS" type="image/png">
+</head>
+<body>
+  <header>
+    <h1>SwapYourSkill</h1>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">About</a>
+      <a href="/register">Sign Up</a>
+      <a href="/login">Login</a>
+    </nav>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-grid">
+      
+      <!-- Form Section -->
+      <div class="auth-form-section">
+        <div class="auth-card">
+          <h2>Join the Community</h2>
+          
+          <% if (error) { %>
+            <p class="error-message"><%= error %></p>
+          <% } %>
+
+          <form action="/register" method="POST">
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn">Create Account</button>
+          </form>
+          <p class="auth-switch">Already have an account? <a href="/login">Login</a></p>
+        </div>
+      </div>
+
+      <!-- Logo Section -->
+      <div class="auth-logo-section">
+        <img src="/logo.png" alt="SwapYourSkill Logo">
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>
+

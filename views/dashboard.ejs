@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Dashboard - SwapYourSkill</title>
+
+  <link rel="stylesheet" href="/style_d.css">
+  <link rel="icon" href="https://placehold.co/32x32/6a0dad/ffffff?text=SS" type="image/png">
+  <style>
+    /* small inline helpers for notices & compact forms */
+    .notice { padding: 0.6rem; margin: 0.6rem 0; border-radius: 6px; background: #f0f7ff; color: #03396c; }
+    .skill-form { display:flex; gap:0.5rem; margin-top:0.5rem; align-items:center; }
+    .skill-form input[type="text"] { padding:0.4rem; flex:1; min-width:140px; }
+    .skill-list { margin:0.5rem 0 0; padding-left:1.1rem; }
+    .small-muted { font-size:0.9rem; color: #666; margin-top:0.25rem; }
+    .remove-select { min-width:140px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>SwapYourSkill</h1>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="#">My Profile</a>
+      <a href="#">Messages (3)</a>
+      <a href="#">Logout</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-container">
+
+    <% if (msg) { %>
+      <div class="notice"><%= msg %></div>
+    <% } %>
+
+    <% if (user) { %>
+
+      <h2>Welcome back, <%= user.name %>!</h2>
+      <p>Here's what's happening in your skill-swapping community.</p>
+
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <h3>My Skills</h3>
+
+          <!-- TEACHING -->
+          <div>
+            <h4>Skills I Can Teach:</h4>
+            <ul class="skill-list">
+              <% if (user.skillsTeaching && user.skillsTeaching.length) { %>
+                <% user.skillsTeaching.forEach(skill => { %>
+                  <li><%= skill %></li>
+                <% }); %>
+              <% } else { %>
+                <li class="small-muted">No teaching skills added yet.</li>
+              <% } %>
+            </ul>
+
+            <!-- add teaching skill -->
+            <form class="skill-form" action="/skills/teaching/add" method="POST" onsubmit="return validateAdd(this)">
+              <input type="text" name="skill" placeholder="Add teaching skill (e.g., Guitar)" maxlength="60" />
+              <button type="submit" class="btn">Add</button>
+            </form>
+            <div class="small-muted">Max 5 teaching skills — duplicates ignored.</div>
+
+            <!-- remove teaching skill -->
+            <form class="skill-form" action="/skills/teaching/remove" method="POST" onsubmit="return confirmRemove(this)">
+              <select name="skill" class="remove-select">
+                <% if (user.skillsTeaching && user.skillsTeaching.length) { %>
+                  <% user.skillsTeaching.forEach(skill => { %>
+                    <option value="<%= skill %>"><%= skill %></option>
+                  <% }); %>
+                <% } else { %>
+                    <option disabled selected>— none —</option>
+                <% } %>
+              </select>
+              <button type="submit" class="btn btn-danger">Remove</button>
+            </form>
+          </div>
+
+          <hr style="margin:1rem 0;">
+
+          <!-- LEARNING -->
+          <div>
+            <h4>Skills I Want to Learn:</h4>
+            <ul class="skill-list">
+              <% if (user.skillsLearning && user.skillsLearning.length) { %>
+                <% user.skillsLearning.forEach(skill => { %>
+                  <li><%= skill %></li>
+                <% }); %>
+              <% } else { %>
+                <li class="small-muted">No learning skills added yet.</li>
+              <% } %>
+            </ul>
+
+            <!-- add learning skill -->
+            <form class="skill-form" action="/skills/learning/add" method="POST" onsubmit="return validateAdd(this)">
+              <input type="text" name="skill" placeholder="Add learning skill (e.g., Spanish)" maxlength="60" />
+              <button type="submit" class="btn">Add</button>
+            </form>
+            <div class="small-muted">Max 5 learning skills — duplicates ignored.</div>
+
+            <!-- remove learning skill -->
+            <form class="skill-form" action="/skills/learning/remove" method="POST" onsubmit="return confirmRemove(this)">
+              <select name="skill" class="remove-select">
+                <% if (user.skillsLearning && user.skillsLearning.length) { %>
+                  <% user.skillsLearning.forEach(skill => { %>
+                    <option value="<%= skill %>"><%= skill %></option>
+                  <% }); %>
+                <% } else { %>
+                    <option disabled selected>— none —</option>
+                <% } %>
+              </select>
+              <button type="submit" class="btn btn-danger">Remove</button>
+            </form>
+          </div>
+
+        </div>
+
+        <div class="dashboard-card">
+          <h3>Find a New Skill Swap</h3>
+          <p>Search for a skill you want to learn or teach.</p>
+          <form class="search-form">
+            <input type="text" placeholder="e.g., 'Learn Spanish', 'Teach Baking'">
+            <button type="submit" class="btn">Search</button>
+          </form>
+        </div>
+      </div>
+
+      <section class="recommendations">
+        <h3>Suggested Swaps For You</h3>
+        <div class="recommendations-grid">
+          <% swaps.forEach(swapUser => { %>
+            <div class="user-card">
+              <img src="https://placehold.co/80x80/e6ccff/2e0252?text=<%= swapUser.name.charAt(0) %>" alt="User Avatar">
+              <h4><%= swapUser.name %></h4>
+              <p><strong>Teaches:</strong> <%= swapUser.skillsTeaching.join(', ') %></p>
+              <p><strong>Wants to Learn:</strong> <%= swapUser.skillsLearning.join(', ') %></p>
+              <a href="/chat/<%= swapUser._id %>" class="btn" style="margin-top: 1rem; background: #6a0dad; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px;">CONNECT</a>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+
+    <% } else { %>
+      <p>User data not available. Please try again later.</p>
+    <% } %>
+
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="#">Disclaimer</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2025 SwapYourSkill. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // basic client-side checks (keep simple — server will validate)
+    function validateAdd(form) {
+      const input = form.querySelector('input[name="skill"]');
+      if (!input || !input.value.trim()) {
+        alert('Please enter a skill name.');
+        return false;
+      }
+      return true;
+    }
+    function confirmRemove(form) {
+      const sel = form.querySelector('select[name="skill"]');
+      if (!sel || !sel.value) {
+        alert('No skill selected to remove.');
+        return false;
+      }
+      return confirm('Remove "' + sel.value + '" from your skills?');
+    }
+  </script>
+</body>
+</html>
