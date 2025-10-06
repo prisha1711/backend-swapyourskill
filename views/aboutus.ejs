@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About SwapYourSkill | Our Story</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+
+      :root {
+        --primary-dark: #5a189a;
+        --accent-light: #9d4edd;
+        --background-light: #f9fafb;
+        --text-dark: #2d3748;
+        --text-medium: #4a5568;
+        --white: #ffffff;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--background-light);
+        color: var(--text-dark);
+        line-height: 1.6;
+        margin: 0;
+        padding: 0;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          padding-left: 2rem;
+          padding-right: 2rem;
+        }
+      }
+
+      /* Navigation Header */
+      .nav-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        background-color: #4b0082;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        height: 80px;
+        box-sizing: border-box;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+      }
+
+      .nav-header h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 1.5rem;
+      }
+
+      .nav-header nav a {
+        margin-left: 1.5rem;
+        text-decoration: none;
+        color: #ffffff;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      .nav-header nav a:hover {
+        color: #d8b0ff;
+      }
+
+      .page-content {
+        padding-top: 80px;
+      }
+
+      .header {
+        background-color: var(--primary-dark);
+        color: var(--white);
+        padding-top: 4rem;
+        padding-bottom: 4rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+
+      .header h1 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem;
+        line-height: 1.25;
+      }
+
+      .header p {
+        font-size: 1.25rem;
+        font-weight: 300;
+        color: var(--accent-light);
+      }
+
+      @media (min-width: 640px) {
+        .header h1 {
+          font-size: 3.75rem;
+        }
+        .header p {
+          font-size: 1.5rem;
+        }
+      }
+
+      .main {
+        padding-top: 3rem;
+        padding-bottom: 5rem;
+      }
+
+      .card {
+        background-color: var(--white);
+        padding: 2.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        border-top: 4px solid var(--accent-light);
+        margin-bottom: 4rem;
+      }
+
+      .card h2 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: var(--primary-dark);
+        margin-bottom: 1.5rem;
+      }
+
+      .card p {
+        font-size: 1.125rem;
+        color: var(--text-medium);
+        margin-bottom: 1.5rem;
+      }
+
+      .card .vision {
+        font-weight: 500;
+        color: var(--primary-dark);
+      }
+
+      .story-grid {
+        display: grid;
+        gap: 2.5rem;
+        align-items: center;
+        margin-bottom: 4rem;
+      }
+
+      .story-grid h2 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: var(--text-dark);
+      }
+
+      @media (min-width: 1024px) {
+        .story-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .story-graphic {
+        height: 20rem;
+        background-color: rgba(157, 78, 221, 0.1);
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .text-center {
+        text-align: center;
+      }
+
+      .story-graphic svg {
+        width: 6rem;
+        height: 6rem;
+        color: var(--primary-dark);
+        opacity: 0.8;
+      }
+
+      .values-section {
+        padding-top: 4rem;
+      }
+
+      .values-section h2 {
+        text-align: center;
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 3rem;
+      }
+
+      .values-grid {
+        display: grid;
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .values-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .value-item {
+        background-color: var(--white);
+        padding: 2rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+      }
+
+      .value-item:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        border-bottom: 4px solid var(--accent-light);
+        transform: scale(1.05);
+      }
+
+      .value-item svg {
+        width: 2.5rem;
+        height: 2.5rem;
+        color: var(--accent-light);
+        margin-bottom: 1rem;
+      }
+
+      .value-item h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin-bottom: 0.75rem;
+      }
+
+      .value-item p {
+        color: var(--text-medium);
+      }
+
+      .footer-cta {
+        background-color: var(--primary-dark);
+        opacity: 0.95;
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+        margin-top: 4rem;
+      }
+
+      .footer-cta h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 1rem;
+      }
+
+      .footer-cta p {
+        font-size: 1.125rem;
+        color: var(--accent-light);
+        margin-bottom: 1.5rem;
+      }
+
+      .cta-button {
+        display: inline-block;
+        background-color: var(--accent-light);
+        color: var(--white);
+        font-weight: 700;
+        padding: 0.75rem 2rem;
+        border-radius: 9999px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        text-align: center;
+      }
+
+      .cta-button:hover {
+        background-color: var(--white);
+        color: var(--primary-dark);
+        transform: scale(1.05);
+      }
+
+      footer {
+        padding: 2rem;
+        background-color: #4b0082;
+        color: white;
+      }
+
+      .footer-content {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        gap: 1rem;
+      }
+
+      .footer-links a {
+        color: white;
+        text-decoration: none;
+        transition: color 0.3s;
+        margin-left: 1.8rem;
+      }
+
+      .footer-links a:hover {
+        color: #d8b0ff;
+      }
+
+      @media (max-width: 768px) {
+        .footer-content {
+          flex-direction: column;
+          justify-content: center;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navigation Header -->
+    <header class="nav-header">
+      <h1>SwapYourSkill</h1>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/about">About Us</a>
+        <a href="/register">Sign Up</a>
+        <a href="/login">Login</a>
+      </nav>
+    </header>
+
+    <div class="page-content">
+      <!-- Hero Header -->
+      <header class="header">
+        <div class="container">
+          <h1>Exchange Skills, Learn Together.</h1>
+          <p>
+            Redefining learning by treating knowledge as the ultimate currency.
+          </p>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="container">
+          <section id="mission">
+            <div class="card">
+              <h2>Our Core Mission</h2>
+              <div class="space-y">
+                <p>
+                  The mission of **SwapYourSkill** is to tear down the financial
+                  and geographical barriers that keep valuable knowledge locked
+                  away. We believe that everyone is both a student and a teacher,
+                  and that the best learning happens through direct, reciprocal
+                  exchange—a fair trade of knowledge for knowledge.
+                </p>
+                <p class="vision">
+                  We envision a dynamic global community where learning is
+                  limitless, driven entirely by the collective wealth of human
+                  experience and skill.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="story">
+            <div class="story-grid">
+              <div class="story-graphic">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+                  ></path>
+                </svg>
+              </div>
+
+              <div class="space-y">
+                <h2>How It All Began</h2>
+                <p>
+                  Our journey began in September 2024, driven by a simple, yet
+                  profound realization: the traditional education model is broken.
+                  It forces high fees and rigid structures, making niche skills
+                  and specialized, one-on-one teaching inaccessible to most.
+                </p>
+                <p>
+                  Our founding group— Prisha Gupta, Prachi Sangaonkar, Rohit
+                  Godaba, and Tuvijith Pillarishetty—realized that millions of
+                  people possess skills that are highly valued, yet they can't
+                  afford to learn new ones. They built SwapYourSkill to solve this
+                  by creating a peer-to-peer ecosystem where the cost is zero, and
+                  the currency is your own expertise.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="values" class="values-section">
+            <h2>Our Guiding Principles</h2>
+
+            <div class="values-grid">
+              <div class="value-item">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 15v2m0-6V7m0 0c-2.209 0-4.116.892-5.498 2.217C4.12 10.542 3 12.75 3 15h18c0-2.25-1.12-4.458-2.502-5.783C16.116 7.892 14.209 7 12 7c-2.209 0-4.116.892-5.498 2.217C4.12 10.542 3 12.75 3 15h18c0-2.25-1.12-4.458-2.502-5.783C16.116 7.892 14.209 7 12 7z"
+                  ></path>
+                </svg>
+                <h3>Reciprocity & Trust</h3>
+                <p>
+                  We operate on the principle that genuine skill exchange builds
+                  powerful relationships, fostering a community founded on mutual
+                  respect and shared value.
+                </p>
+              </div>
+
+              <div class="value-item">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2v5m0 0V7m0 0a2 2 0 110-4 2 2 0 010 4zM16 11H8m8 0a2 2 0 10-4 0 2 2 0 004 0z"
+                  ></path>
+                </svg>
+                <h3>Zero-Cost Accessibility</h3>
+                <p>
+                  Financial status should never limit learning. We ensure that
+                  quality education and mentorship are freely available to anyone
+                  willing to trade their expertise.
+                </p>
+              </div>
+
+              <div class="value-item">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 11H5m14 0c1.105 0 2-.895 2-2V7a2 2 0 00-2-2h-4c-1.105 0-2 .895-2 2v2m-4 0V7a2 2 0 012-2h2a2 2 0 012 2v2M5 11h2m0 0a2 2 0 002 2h2a2 2 0 002-2v-2m-4 0V7a2 2 0 012-2h2a2 2 0 012 2v2"
+                  ></path>
+                </svg>
+                <h3>Practical Application</h3>
+                <p>
+                  We prioritize the exchange of real, actionable skills that
+                  members can immediately apply to projects, careers, or personal
+                  growth.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <section class="footer-cta">
+        <div class="container text-center">
+          <h3>Join the Skill Exchange Revolution.</h3>
+          <p>
+            Start offering your unique skills and discover what you can learn in
+            return today.
+          </p>
+          <a href="/register" class="cta-button">Start Swapping</a>
+        </div>
+      </section>
+
+      <footer>
+        <div class="footer-content">
+          <div class="footer-links">
+            <a href="#">Disclaimer</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Privacy Policy</a>
+          </div>
+          <div class="footer-copyright">
+            &copy; 2025 SwapYourSkill. All Rights Reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

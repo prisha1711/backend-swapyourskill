@@ -59,6 +59,25 @@
       color: #333;
       border: 1px solid #ddd;
     }
+    .file-attachment {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      background: rgba(255,255,255,0.2);
+      border-radius: 8px;
+      margin-top: 0.5rem;
+    }
+    .file-attachment a {
+      color: inherit;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .message.received .file-attachment {
+      background: #f0f0f0;
+    }
     .message-sender {
       font-size: 0.75rem;
       color: #666;
@@ -76,6 +95,7 @@
       padding: 1rem;
       background: white;
       border-top: 1px solid #ddd;
+      gap: 0.5rem;
     }
     .chat-input {
       flex: 1;
@@ -85,8 +105,24 @@
       outline: none;
       font-size: 1rem;
     }
+    .file-input-label {
+      padding: 0.75rem;
+      background: #f0f0f0;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+      font-size: 1.2rem;
+    }
+    .file-input-label:hover {
+      background: #e0e0e0;
+    }
+    .file-input {
+      display: none;
+    }
     .send-btn {
-      margin-left: 0.5rem;
       padding: 0.75rem 1.5rem;
       background: #6a0dad;
       color: white;
@@ -109,6 +145,35 @@
     .back-btn:hover {
       background: rgba(255,255,255,0.3);
     }
+    .file-preview {
+      padding: 0.5rem 1rem;
+      background: #f0f0f0;
+      border-radius: 5px;
+      margin: 0 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .file-preview.active {
+      display: flex;
+    }
+    .remove-file {
+      background: #ff4444;
+      color: white;
+      border: none;
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    /* AI Assistant styles */
+    .ai-helper { margin: 1rem; display: flex; gap: 0.5rem; }
+    .ai-helper textarea { flex: 1; padding: 0.5rem; border-radius: 6px; border: 1px solid #ccc; }
+    .ai-helper button { background: #6a0dad; color: #fff; padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; }
+    .ai-helper button:hover { background: #5a0b9d; }
+    .ai-response { margin: 1rem; padding: 0.75rem; background: #f8f8ff; border-left: 4px solid #6a0dad; border-radius: 6px; display: none; }
+    .ai-response.active { display: block; }
   </style>
 </head>
 <body>
@@ -116,6 +181,7 @@
     <h1>SwapYourSkill</h1>
     <nav>
       <a href="/dashboard">Dashboard</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
       <a href="/logout">Logout</a>
     </nav>
   </header>
@@ -130,8 +196,30 @@
       <div class="chat-messages" id="chatMessages">
         <!-- Messages will be loaded here -->
       </div>
+
+      <!-- File Preview -->
+      <div id="filePreview" class="file-preview">
+        <span id="fileName"></span>
+        <button class="remove-file" onclick="removeFile()">Remove</button>
+      </div>
+
+      <!-- AI Assistant Input -->
+      <div class="ai-helper">
+        <textarea id="aiPrompt" placeholder="Ask AI for help..." rows="2"></textarea>
+        <button onclick="askAI()">Ask AI</button>
+      </div>
+      <div id="aiResponse" class="ai-response"></div>
       
       <div class="chat-input-container">
+        <label for="fileInput" class="file-input-label" title="Attach file">
+          📎
+        </label>
+        <input 
+          type="file" 
+          id="fileInput" 
+          class="file-input"
+          accept="image/*,.pdf,.doc,.docx,.txt,.zip,.rar"
+        />
         <input 
           type="text" 
           id="messageInput" 
@@ -151,56 +239,147 @@
     const otherUserId = '<%= otherUser._id %>';
     const otherUserName = '<%= otherUser.name %>';
     const roomId = '<%= roomId %>';
+    
+    let selectedFile = null;
 
     // Join the chat room
     socket.emit('join_room', { roomId, userId: currentUserId });
+
+    // File input handler
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (file.size > 10 * 1024 * 1024) {
+          alert('File size must be less than 10MB');
+          e.target.value = '';
+          return;
+        }
+        selectedFile = file;
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('filePreview').classList.add('active');
+      }
+    });
+
+    function removeFile() {
+      selectedFile = null;
+      document.getElementById('fileInput').value = '';
+      document.getElementById('filePreview').classList.remove('active');
+    }
 
     // Load previous messages
     socket.on('load_messages', (messages) => {
       const chatMessages = document.getElementById('chatMessages');
       chatMessages.innerHTML = '';
       messages.forEach(msg => {
-        displayMessage(msg.senderName, msg.message, msg.timestamp, msg.senderId == currentUserId);
+        displayMessage(
+          msg.senderName, 
+          msg.message, 
+          msg.timestamp, 
+          msg.senderId == currentUserId,
+          msg.fileUrl,
+          msg.fileName,
+          msg.fileSize
+        );
       });
       scrollToBottom();
     });
 
     // Receive new messages
     socket.on('receive_message', (data) => {
-      displayMessage(data.senderName, data.message, data.timestamp, data.senderName === currentUserName);
+      displayMessage(
+        data.senderName, 
+        data.message, 
+        data.timestamp, 
+        data.senderName === currentUserName,
+        data.fileUrl,
+        data.fileName,
+        data.fileSize
+      );
       scrollToBottom();
     });
 
-    function displayMessage(senderName, message, timestamp, isSent) {
+    function displayMessage(senderName, message, timestamp, isSent, fileUrl, fileName, fileSize) {
       const chatMessages = document.getElementById('chatMessages');
       const messageDiv = document.createElement('div');
       messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
       
       const time = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       
+      let fileHtml = '';
+      if (fileUrl) {
+        const sizeInKB = (fileSize / 1024).toFixed(2);
+        fileHtml = `
+          <div class="file-attachment">
+            <a href="${fileUrl}" target="_blank" download="${fileName}">
+              📄 ${escapeHtml(fileName)} (${sizeInKB} KB)
+            </a>
+          </div>
+        `;
+      }
+      
       messageDiv.innerHTML = `
-        ${!isSent ? `<div class="message-sender">${senderName}</div>` : ''}
-        <div class="message-bubble">${escapeHtml(message)}</div>
+        ${!isSent ? `<div class="message-sender">${escapeHtml(senderName)}</div>` : ''}
+        <div class="message-bubble">
+          ${message ? escapeHtml(message) : ''}
+          ${fileHtml}
+        </div>
         <div class="message-time">${time}</div>
       `;
       
       chatMessages.appendChild(messageDiv);
     }
 
-    function sendMessage() {
+    async function sendMessage() {
       const input = document.getElementById('messageInput');
       const message = input.value.trim();
       
-      if (message) {
-        socket.emit('send_message', {
-          roomId,
-          senderId: currentUserId,
-          senderName: currentUserName,
-          receiverId: otherUserId,
-          message
-        });
-        input.value = '';
+      if (!message && !selectedFile) return;
+
+      let fileData = null;
+
+      // Upload file if selected
+      if (selectedFile) {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        formData.append('roomId', roomId);
+        formData.append('senderId', currentUserId);
+        formData.append('receiverId', otherUserId);
+
+        try {
+          const response = await fetch('/upload-file', {
+            method: 'POST',
+            body: formData
+          });
+          const data = await response.json();
+          
+          if (data.success) {
+            fileData = {
+              fileUrl: data.path,
+              fileName: data.originalName,
+              fileSize: data.size
+            };
+          } else {
+            alert('File upload failed');
+            return;
+          }
+        } catch (error) {
+          alert('Error uploading file');
+          return;
+        }
       }
+
+      // Send message with or without file
+      socket.emit('send_message', {
+        roomId,
+        senderId: currentUserId,
+        senderName: currentUserName,
+        receiverId: otherUserId,
+        message: message || (fileData ? 'Sent a file' : ''),
+        ...fileData
+      });
+      
+      input.value = '';
+      removeFile();
     }
 
     // Send message on Enter key
@@ -224,6 +403,33 @@
         "'": '&#039;'
       };
       return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // AI Helper Function
+    async function askAI() {
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      if (!prompt) return alert("Enter a question for AI!");
+
+      const responseBox = document.getElementById("aiResponse");
+      responseBox.classList.add('active');
+      responseBox.innerHTML = "⏳ Thinking...";
+
+      try {
+        const res = await fetch("/ai/gemini", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        
+        if (data.error) {
+          responseBox.innerHTML = "⚠️ " + escapeHtml(data.error);
+        } else {
+          responseBox.innerHTML = "<strong>AI:</strong> " + escapeHtml(data.reply);
+        }
+      } catch (err) {
+        responseBox.innerHTML = "⚠️ Error talking to AI.";
+      }
     }
   </script>
 </body>

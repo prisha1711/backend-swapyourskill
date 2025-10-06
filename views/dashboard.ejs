@@ -15,6 +15,33 @@
     .skill-list { margin:0.5rem 0 0; padding-left:1.1rem; }
     .small-muted { font-size:0.9rem; color: #666; margin-top:0.25rem; }
     .remove-select { min-width:140px; }
+    
+    /* Search results styling */
+    #searchResults {
+      margin-top: 1.5rem;
+    }
+    #searchResults h4 {
+      margin-bottom: 1rem;
+      color: #6a0dad;
+    }
+    .search-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .loading {
+      text-align: center;
+      padding: 1rem;
+      color: #666;
+    }
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
@@ -24,7 +51,7 @@
     <nav>
       <a href="/">Dashboard</a>
       <a href="#">My Profile</a>
-      <a href="#">Messages (3)</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
       <a href="#">Logout</a>
     </nav>
   </header>
@@ -121,10 +148,13 @@
         <div class="dashboard-card">
           <h3>Find a New Skill Swap</h3>
           <p>Search for a skill you want to learn or teach.</p>
-          <form class="search-form">
-            <input type="text" placeholder="e.g., 'Learn Spanish', 'Teach Baking'">
+          <form class="search-form" id="skillSearchForm">
+            <input type="text" id="searchInput" placeholder="e.g., 'Guitar', 'Spanish', 'Coding'" required>
             <button type="submit" class="btn">Search</button>
           </form>
+
+          <!-- Search Results Container -->
+          <div id="searchResults"></div>
         </div>
       </div>
 
@@ -172,6 +202,7 @@
       }
       return true;
     }
+    
     function confirmRemove(form) {
       const sel = form.querySelector('select[name="skill"]');
       if (!sel || !sel.value) {
@@ -180,6 +211,64 @@
       }
       return confirm('Remove "' + sel.value + '" from your skills?');
     }
+
+    // ============ SEARCH FUNCTIONALITY ============
+    document.getElementById('skillSearchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const searchInput = document.getElementById('searchInput');
+      const query = searchInput.value.trim();
+      const resultsDiv = document.getElementById('searchResults');
+      
+      if (!query) {
+        resultsDiv.innerHTML = '<p class="no-results">Please enter a skill to search</p>';
+        return;
+      }
+
+      // Show loading
+      resultsDiv.innerHTML = '<div class="loading">Searching...</div>';
+
+      try {
+        const response = await fetch(`/search/skills?query=${encodeURIComponent(query)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Search failed');
+        }
+
+        // Display results
+        if (data.users && data.users.length > 0) {
+          resultsDiv.innerHTML = `
+            <h4>Found ${data.count} user${data.count !== 1 ? 's' : ''} who can teach "${query}"</h4>
+            <div class="search-results-grid">
+              ${data.users.map(user => `
+                <div class="user-card">
+                  <img src="https://placehold.co/80x80/e6ccff/2e0252?text=${user.name.charAt(0)}" alt="User Avatar">
+                  <h4>${user.name}</h4>
+                  <p><strong>Teaches:</strong> ${user.skillsTeaching.join(', ')}</p>
+                  <p><strong>Wants to Learn:</strong> ${user.skillsLearning.join(', ')}</p>
+                  <a href="/chat/${user._id}" class="btn" style="margin-top: 1rem; background: #6a0dad; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px;">CONNECT</a>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          resultsDiv.innerHTML = `
+            <div class="no-results">
+              <p>No users found who can teach "${query}"</p>
+              <p style="font-size: 0.9rem; margin-top: 0.5rem;">Try searching for a different skill or check back later!</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Search error:', error);
+        resultsDiv.innerHTML = `
+          <div class="no-results" style="background: #fff3f3; color: #c00;">
+            <p>Search failed. Please try again.</p>
+          </div>
+        `;
+      }
+    });
   </script>
 </body>
 </html>

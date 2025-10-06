@@ -1,78 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - SwapYourSkill</title>
-  <!-- This links to your new stylesheet -->
-  <link rel="stylesheet" href="/style_d.css">
-  <link rel="icon" href="/logo.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SwapYourSkill</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>SwapYourSkill</h1>
-    <nav>
-      <!-- These links now point to your server routes -->
-      <a href="#">Home</a>
-      <a href="#">About Us</a>
-      <a href="/register">Sign Up</a>
-      <a href="/login">Login</a>
-    </nav>
-  </header>
+    <!-- Header -->
+    <header>
+        <h1>SwapYourSkill</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/about">About Us</a>
+            <a href="/register">Sign Up</a>
+            <a href="/login">Login</a>
+        </nav>
+    </header>
 
-  <!-- UPDATED: Main container class changed -->
-  <main class="auth-page-container">
-    
-    <!-- UPDATED: Form section with new classes -->
-    <div class="auth-form-section">
-      <div class="auth-card">
-        <h2>Welcome Back!</h2>
-        
-        <!-- DYNAMIC: This error message will appear if login fails -->
-        <% if (error) { %>
-          <p style="color: red; margin-bottom: 1rem;"><%= error %></p>
-        <% } %>
+    <!-- Main Content -->
+    <main>
+        <div class="auth-page-container">
+            <div class="auth-form-section">
+                <div class="auth-card">
+                    <img src="/logo.png" alt="SwapYourSkill Logo" class="auth-logo">
+                    <h2>Welcome Back!</h2>
+                    
+                    <% if (error) { %>
+                        <div class="error-message"><%= error %></div>
+                    <% } %>
 
-        <!-- DYNAMIC: This form now sends data to your server -->
-        <form action="/login" method="POST">
-          <!-- UPDATED: Input group class changed -->
-          <div class="input-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required>
-          </div>
-          <!-- UPDATED: Input group class changed -->
-          <div class="input-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
-          </div>
-          <!-- UPDATED: Button class changed -->
-          <button type="submit" class="btn-primary">Login</button>
-        </form>
-        <p class="auth-switch">
-          Don't have an account? <a href="/register">Sign Up</a>
-        </p>
-      </div>
-    </div>
+                    <form method="POST" action="/login">
+                        <div class="input-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
 
-    <!-- UPDATED: Image section with new class -->
-    <div class="auth-image-section">
-      <img src="/logo.png" alt="SwapYourSkill Large Logo">
-    </div>
+                        <div class="input-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required>
+                        </div>
 
-  </main>
+                        <button type="submit" class="btn-primary">Login</button>
+                    </form>
 
-  <footer>
-      <div class="footer-content">
-          <div class="footer-links">
-              <a href="#">Disclaimer</a>
-              <a href="#">Terms of Service</a>
-              <a href="#">Privacy Policy</a>
-          </div>
-          <div class="footer-copyright">
-              &copy; 2025 SwapYourSkill. All Rights Reserved.
-          </div>
-      </div>
-  </footer>
+                    <div class="auth-switch">
+                        Don't have an account? <a href="/register">Sign Up</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-image-section">
+                <img src="/logo.png" alt="SwapYourSkill">
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2025 SwapYourSkill. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="/">About</a>
+                <a href="/register">Sign Up</a>
+                <a href="/login">Login</a>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>
-
