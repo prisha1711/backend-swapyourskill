@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Messages - SwapYourSkill</title>
+  <link rel="stylesheet" href="/style_d.css">
+  <style>
+    .messages-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .conversation-list {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .conversation-item {
+      display: flex;
+      align-items: center;
+      padding: 1.25rem;
+      border-bottom: 1px solid #eee;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.2s;
+    }
+    .conversation-item:hover {
+      background: #f9f9f9;
+    }
+    .conversation-item:last-child {
+      border-bottom: none;
+    }
+    .conversation-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin-right: 1rem;
+      flex-shrink: 0;
+    }
+    .conversation-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .conversation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .conversation-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #6a0dad;
+    }
+    .conversation-time {
+      font-size: 0.85rem;
+      color: #999;
+    }
+    .conversation-preview {
+      color: #666;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .unread-badge {
+      background: #6a0dad;
+      color: white;
+      border-radius: 12px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-left: 1rem;
+    }
+    .no-messages {
+      text-align: center;
+      padding: 3rem;
+      color: #999;
+    }
+    .no-messages h3 {
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SwapYourSkill</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="#">My Profile</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="messages-container">
+    <h2>Your Messages</h2>
+    
+    <div class="conversation-list">
+      <% if (conversations && conversations.length > 0) { %>
+        <% conversations.forEach(conv => { %>
+          <% if (conv.otherUser) { %>
+            <a href="/chat/<%= conv.otherUser._id %>" class="conversation-item">
+              <img 
+                src="https://placehold.co/60x60/e6ccff/2e0252?text=<%= conv.otherUser.name.charAt(0) %>" 
+                alt="<%= conv.otherUser.name %>" 
+                class="conversation-avatar"
+              />
+              <div class="conversation-content">
+                <div class="conversation-header">
+                  <span class="conversation-name"><%= conv.otherUser.name %></span>
+                  <span class="conversation-time">
+                    <%= new Date(conv.lastTimestamp).toLocaleDateString() %>
+                  </span>
+                </div>
+                <div class="conversation-preview">
+                  <%= conv.lastMessage %>
+                </div>
+              </div>
+              <% if (conv.unreadCount > 0) { %>
+                <span class="unread-badge"><%= conv.unreadCount %></span>
+              <% } %>
+            </a>
+          <% } %>
+        <% }); %>
+      <% } else { %>
+        <div class="no-messages">
+          <h3>No messages yet</h3>
+          <p>Start a conversation by connecting with someone from your dashboard!</p>
+          <a href="/dashboard" class="btn" style="margin-top: 1rem; display: inline-block;">Go to Dashboard</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="#">Disclaimer</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2025 SwapYourSkill. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

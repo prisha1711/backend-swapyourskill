@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile - SwapYourSkill</title>
+  <link rel="icon" href="https://placehold.co/32x32/6a0dad/ffffff?text=SS" type="image/png">
+  <link rel="stylesheet" href="/style_d.css">
+  <style>
+    .edit-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .edit-form {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+      color: #333;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    .form-group small {
+      display: block;
+      margin-top: 0.25rem;
+      color: #666;
+      font-size: 0.875rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .btn-submit,
+    .btn-cancel {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn-submit {
+      background: #6a0dad;
+      color: white;
+    }
+    .btn-submit:hover {
+      background: #5a0c9d;
+    }
+    .btn-cancel {
+      background: #f44336;
+      color: white;
+    }
+    .btn-cancel:hover {
+      background: #da190b;
+    }
+    .notice {
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      background: #f0f7ff;
+      color: #03396c;
+    }
+    .notice.error {
+      background: #fff0f0;
+      color: #c00;
+    }
+    .skill-tag {
+      background: #6a0dad;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SwapYourSkill</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/profile/<%= user._id %>">My Profile</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="edit-container">
+    <h1 style="text-align: center; margin-bottom: 2rem; color: #6a0dad;">Edit Your Profile</h1>
+
+    <% if (msg) { %>
+      <div class="notice <%= error ? 'error' : '' %>"><%= msg %></div>
+    <% } %>
+
+    <form class="edit-form" action="/profile/update" method="POST">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" value="<%= user.name %>" required maxlength="100">
+        <small>Your display name on the platform</small>
+      </div>
+
+      <div class="form-group">
+        <label for="bio">About Me</label>
+        <textarea id="bio" name="bio" maxlength="500"><%= user.bio || '' %></textarea>
+        <small>Tell others about yourself (max 500 characters)</small>
+      </div>
+
+      <div class="form-group">
+        <label>Current Teaching Skills</label>
+        <div style="margin-bottom: 0.5rem;">
+          <% if (user.skillsTeaching && user.skillsTeaching.length > 0) { %>
+            <% user.skillsTeaching.forEach(skill => { %>
+              <span class="skill-tag"><%= skill %></span>
+            <% }); %>
+          <% } else { %>
+            <em style="color: #666;">No teaching skills added yet</em>
+          <% } %>
+        </div>
+        <small>Manage your teaching skills from the <a href="/dashboard">dashboard</a></small>
+      </div>
+
+      <div class="form-group">
+        <label>Current Learning Skills</label>
+        <div style="margin-bottom: 0.5rem;">
+          <% if (user.skillsLearning && user.skillsLearning.length > 0) { %>
+            <% user.skillsLearning.forEach(skill => { %>
+              <span class="skill-tag" style="background: #4CAF50;"><%= skill %></span>
+            <% }); %>
+          <% } else { %>
+            <em style="color: #666;">No learning skills added yet</em>
+          <% } %>
+        </div>
+        <small>Manage your learning skills from the <a href="/dashboard">dashboard</a></small>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn-submit">Save Changes</button>
+        <a href="/profile/<%= user._id %>" class="btn-cancel">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="#">Disclaimer</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2025 SwapYourSkill. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

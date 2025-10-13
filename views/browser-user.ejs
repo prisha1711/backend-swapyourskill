@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Users - SwapYourSkill</title>
+  <link rel="icon" href="https://placehold.co/32x32/6a0dad/ffffff?text=SS" type="image/png">
+  <link rel="stylesheet" href="/style_d.css">
+  <style>
+    .browse-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .users-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .user-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .user-card:hover {
+      transform: translateY(-5px);
+    }
+    .user-card img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-bottom: 1rem;
+    }
+    .user-card h3 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    .user-card p {
+      color: #666;
+      font-size: 0.9rem;
+      margin: 0.5rem 0;
+    }
+    .user-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .btn-view, .btn-chat {
+      flex: 1;
+      padding: 0.5rem;
+      border-radius: 5px;
+      text-decoration: none;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .btn-view {
+      background: #4CAF50;
+      color: white;
+    }
+    .btn-chat {
+      background: #6a0dad;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SwapYourSkill</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/profile/<%= currentUser._id %>">My Profile</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="browse-container">
+    <h1 style="color: #6a0dad;">Browse All Users</h1>
+    <p>Connect with other skill swappers in the community</p>
+
+    <div class="users-grid">
+      <% if (users && users.length > 0) { %>
+        <% users.forEach(user => { %>
+          <div class="user-card">
+            <img src="https://placehold.co/80x80/e6ccff/2e0252?text=<%= user.name.charAt(0) %>" alt="<%= user.name %>">
+            <h3><%= user.name %></h3>
+            <p><strong>Teaches:</strong><br>
+              <%= user.skillsTeaching && user.skillsTeaching.length > 0 ? user.skillsTeaching.slice(0, 2).join(', ') : 'N/A' %>
+            </p>
+            <p><strong>Wants to Learn:</strong><br>
+              <%= user.skillsLearning && user.skillsLearning.length > 0 ? user.skillsLearning.slice(0, 2).join(', ') : 'N/A' %>
+            </p>
+            <div class="user-actions">
+              <a href="/profile/<%= user._id %>" class="btn-view">View Profile</a>
+              <a href="/chat/<%= user._id %>" class="btn-chat">Connect</a>
+            </div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <p>No other users found yet. Check back later!</p>
+      <% } %>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="#">Disclaimer</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2025 SwapYourSkill. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

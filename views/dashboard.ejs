@@ -8,13 +8,38 @@
   <link rel="stylesheet" href="/style_d.css">
   <link rel="icon" href="https://placehold.co/32x32/6a0dad/ffffff?text=SS" type="image/png">
   <style>
-    /* small inline helpers for notices & compact forms */
     .notice { padding: 0.6rem; margin: 0.6rem 0; border-radius: 6px; background: #f0f7ff; color: #03396c; }
     .skill-form { display:flex; gap:0.5rem; margin-top:0.5rem; align-items:center; }
     .skill-form input[type="text"] { padding:0.4rem; flex:1; min-width:140px; }
     .skill-list { margin:0.5rem 0 0; padding-left:1.1rem; }
     .small-muted { font-size:0.9rem; color: #666; margin-top:0.25rem; }
     .remove-select { min-width:140px; }
+    
+    #searchResults {
+      margin-top: 1.5rem;
+    }
+    #searchResults h4 {
+      margin-bottom: 1rem;
+      color: #6a0dad;
+    }
+    .search-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .loading {
+      text-align: center;
+      padding: 1rem;
+      color: #666;
+    }
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
   </style>
 </head>
 <body>
@@ -22,10 +47,10 @@
   <header>
     <h1>SwapYourSkill</h1>
     <nav>
-      <a href="/">Dashboard</a>
-      <a href="#">My Profile</a>
-      <a href="#">Messages (3)</a>
-      <a href="#">Logout</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/profile/<%= user._id %>">My Profile</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
+      <a href="/logout">Logout</a>
     </nav>
   </header>
 
@@ -44,7 +69,6 @@
         <div class="dashboard-card">
           <h3>My Skills</h3>
 
-          <!-- TEACHING -->
           <div>
             <h4>Skills I Can Teach:</h4>
             <ul class="skill-list">
@@ -57,14 +81,12 @@
               <% } %>
             </ul>
 
-            <!-- add teaching skill -->
             <form class="skill-form" action="/skills/teaching/add" method="POST" onsubmit="return validateAdd(this)">
               <input type="text" name="skill" placeholder="Add teaching skill (e.g., Guitar)" maxlength="60" />
               <button type="submit" class="btn">Add</button>
             </form>
             <div class="small-muted">Max 5 teaching skills — duplicates ignored.</div>
 
-            <!-- remove teaching skill -->
             <form class="skill-form" action="/skills/teaching/remove" method="POST" onsubmit="return confirmRemove(this)">
               <select name="skill" class="remove-select">
                 <% if (user.skillsTeaching && user.skillsTeaching.length) { %>
@@ -81,7 +103,6 @@
 
           <hr style="margin:1rem 0;">
 
-          <!-- LEARNING -->
           <div>
             <h4>Skills I Want to Learn:</h4>
             <ul class="skill-list">
@@ -94,14 +115,12 @@
               <% } %>
             </ul>
 
-            <!-- add learning skill -->
             <form class="skill-form" action="/skills/learning/add" method="POST" onsubmit="return validateAdd(this)">
               <input type="text" name="skill" placeholder="Add learning skill (e.g., Spanish)" maxlength="60" />
               <button type="submit" class="btn">Add</button>
             </form>
             <div class="small-muted">Max 5 learning skills — duplicates ignored.</div>
 
-            <!-- remove learning skill -->
             <form class="skill-form" action="/skills/learning/remove" method="POST" onsubmit="return confirmRemove(this)">
               <select name="skill" class="remove-select">
                 <% if (user.skillsLearning && user.skillsLearning.length) { %>
@@ -121,10 +140,12 @@
         <div class="dashboard-card">
           <h3>Find a New Skill Swap</h3>
           <p>Search for a skill you want to learn or teach.</p>
-          <form class="search-form">
-            <input type="text" placeholder="e.g., 'Learn Spanish', 'Teach Baking'">
+          <form class="search-form" id="skillSearchForm">
+            <input type="text" id="searchInput" placeholder="e.g., 'Guitar', 'Spanish', 'Coding'" required>
             <button type="submit" class="btn">Search</button>
           </form>
+
+          <div id="searchResults"></div>
         </div>
       </div>
 
@@ -137,7 +158,10 @@
               <h4><%= swapUser.name %></h4>
               <p><strong>Teaches:</strong> <%= swapUser.skillsTeaching.join(', ') %></p>
               <p><strong>Wants to Learn:</strong> <%= swapUser.skillsLearning.join(', ') %></p>
-              <a href="/chat/<%= swapUser._id %>" class="btn" style="margin-top: 1rem; background: #6a0dad; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px;">CONNECT</a>
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <a href="/profile/<%= swapUser._id %>" class="btn" style="background: #4CAF50; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px; flex: 1; text-align: center;">View Profile</a>
+                <a href="/chat/<%= swapUser._id %>" class="btn" style="background: #6a0dad; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px; flex: 1; text-align: center;">Connect</a>
+              </div>
             </div>
           <% }); %>
         </div>
@@ -163,23 +187,79 @@
   </footer>
 
   <script>
-    // basic client-side checks (keep simple — server will validate)
     function validateAdd(form) {
       const input = form.querySelector('input[name="skill"]');
-      if (!input || !input.value.trim()) {
-        alert('Please enter a skill name.');
+      if (!input.value.trim()) {
+        alert('Please enter a skill name');
         return false;
       }
       return true;
     }
+
     function confirmRemove(form) {
-      const sel = form.querySelector('select[name="skill"]');
-      if (!sel || !sel.value) {
-        alert('No skill selected to remove.');
+      const select = form.querySelector('select[name="skill"]');
+      if (!select.value || select.options[select.selectedIndex].disabled) {
+        alert('Please select a skill to remove');
         return false;
       }
-      return confirm('Remove "' + sel.value + '" from your skills?');
+      return confirm('Are you sure you want to remove this skill?');
     }
+
+    // Search functionality
+    document.getElementById('skillSearchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const query = document.getElementById('searchInput').value.trim();
+      const resultsDiv = document.getElementById('searchResults');
+      
+      if (!query) {
+        resultsDiv.innerHTML = '<p class="no-results">Please enter a skill to search</p>';
+        return;
+      }
+
+      resultsDiv.innerHTML = '<p class="loading">Searching...</p>';
+
+      try {
+        const response = await fetch(`/search/skills?query=${encodeURIComponent(query)}`);
+        const data = await response.json();
+
+        if (data.error) {
+          resultsDiv.innerHTML = `<p class="no-results">${data.error}</p>`;
+          return;
+        }
+
+        if (data.users.length === 0) {
+          resultsDiv.innerHTML = `<p class="no-results">No users found teaching or learning "${data.query}"</p>`;
+          return;
+        }
+
+        let html = `<h4>Found ${data.count} user${data.count !== 1 ? 's' : ''} for "${data.query}"</h4>`;
+        html += '<div class="search-results-grid">';
+        
+        data.users.forEach(user => {
+          html += `
+            <div class="user-card">
+              <img src="https://placehold.co/80x80/e6ccff/2e0252?text=${user.name.charAt(0)}" alt="${user.name}">
+              <h4>${user.name}</h4>
+              <p><strong>Teaches:</strong> ${user.skillsTeaching.join(', ') || 'N/A'}</p>
+              <p><strong>Wants to Learn:</strong> ${user.skillsLearning.join(', ') || 'N/A'}</p>
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <a href="/profile/${user._id}" class="btn" style="background: #4CAF50; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px; flex: 1; text-align: center;">View Profile</a>
+                <a href="/chat/${user._id}" class="btn" style="background: #6a0dad; color: white; text-decoration: none; display: inline-block; padding: 0.5rem 1rem; border-radius: 5px; flex: 1; text-align: center;">Connect</a>
+              </div>
+            </div>
+          `;
+        });
+        
+        html += '</div>';
+        resultsDiv.innerHTML = html;
+
+      } catch (error) {
+        console.error('Search error:', error);
+        resultsDiv.innerHTML = '<p class="no-results">Search failed. Please try again.</p>';
+      }
+    });
   </script>
+
 </body>
 </html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= profileUser.name %> - Profile - SwapYourSkill</title>
+  <link rel="icon" href="https://placehold.co/32x32/6a0dad/ffffff?text=SS" type="image/png">
+  <link rel="stylesheet" href="/style_d.css">
+  <style>
+    .profile-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .profile-header {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      background: #e6ccff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #2e0252;
+      font-weight: bold;
+    }
+    .profile-name {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+    .profile-bio {
+      color: #666;
+      font-style: italic;
+      margin: 1rem 0;
+      line-height: 1.6;
+    }
+    .profile-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+    .btn-edit, .btn-message {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 5px;
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .btn-edit {
+      background: #6a0dad;
+      color: white;
+    }
+    .btn-edit:hover {
+      background: #5a0c9d;
+    }
+    .btn-message {
+      background: #4CAF50;
+      color: white;
+    }
+    .btn-message:hover {
+      background: #45a049;
+    }
+    .skills-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    .skills-section h3 {
+      color: #6a0dad;
+      margin-bottom: 1rem;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .skill-tag {
+      background: #6a0dad;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .skill-tag.learning {
+      background: #4CAF50;
+    }
+    .empty-state {
+      color: #999;
+      font-style: italic;
+      text-align: center;
+      padding: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SwapYourSkill</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/profile/<%= currentUser._id %>">My Profile</a>
+      <a href="/messages">Messages <%= unreadCount > 0 ? '(' + unreadCount + ')' : '' %></a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="profile-container">
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <%= profileUser.name.charAt(0).toUpperCase() %>
+      </div>
+      <h1 class="profile-name"><%= profileUser.name %></h1>
+      
+      <% if (profileUser.bio) { %>
+        <p class="profile-bio">"<%= profileUser.bio %>"</p>
+      <% } else { %>
+        <p class="profile-bio" style="color: #999;">No bio added yet</p>
+      <% } %>
+
+      <div class="profile-actions">
+        <% if (isOwnProfile) { %>
+          <a href="/profile/edit" class="btn-edit">Edit Profile</a>
+        <% } else { %>
+          <a href="/chat/<%= profileUser._id %>" class="btn-message">Send Message</a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="skills-section">
+      <h3>Skills They Can Teach</h3>
+      <% if (profileUser.skillsTeaching && profileUser.skillsTeaching.length > 0) { %>
+        <div class="skills-grid">
+          <% profileUser.skillsTeaching.forEach(skill => { %>
+            <div class="skill-tag"><%= skill %></div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p class="empty-state">No teaching skills added yet</p>
+      <% } %>
+    </div>
+
+    <div class="skills-section">
+      <h3>Skills They Want to Learn</h3>
+      <% if (profileUser.skillsLearning && profileUser.skillsLearning.length > 0) { %>
+        <div class="skills-grid">
+          <% profileUser.skillsLearning.forEach(skill => { %>
+            <div class="skill-tag learning"><%= skill %></div>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <p class="empty-state">No learning skills added yet</p>
+      <% } %>
+    </div>
+
+    <% if (!isOwnProfile) { %>
+      <div class="skills-section">
+        <h3>Potential Skill Swaps</h3>
+        <% 
+          const canTeachToThem = currentUser.skillsTeaching.filter(skill => 
+            profileUser.skillsLearning.includes(skill)
+          );
+          const canLearnFromThem = currentUser.skillsLearning.filter(skill => 
+            profileUser.skillsTeaching.includes(skill)
+          );
+        %>
+        
+        <% if (canTeachToThem.length > 0) { %>
+          <p><strong>You can teach them:</strong></p>
+          <div class="skills-grid" style="margin-bottom: 1rem;">
+            <% canTeachToThem.forEach(skill => { %>
+              <div class="skill-tag"><%= skill %></div>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <% if (canLearnFromThem.length > 0) { %>
+          <p><strong>You can learn from them:</strong></p>
+          <div class="skills-grid">
+            <% canLearnFromThem.forEach(skill => { %>
+              <div class="skill-tag learning"><%= skill %></div>
+            <% }); %>
+          </div>
+        <% } %>
+
+        <% if (canTeachToThem.length === 0 && canLearnFromThem.length === 0) { %>
+          <p class="empty-state">No matching skills found, but you can still connect!</p>
+        <% } %>
+      </div>
+    <% } %>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="#">Disclaimer</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2025 SwapYourSkill. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
