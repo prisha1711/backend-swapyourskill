@@ -19,9 +19,7 @@ require("dotenv").config();
 const logger = winston.createLogger({
     level: 'info',
     format: winston.format.combine(
-        winston.format.timestamp({
-            format: 'YYYY-MM-DD HH:mm:ss'
-        }),
+        winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
         winston.format.errors({ stack: true }),
         winston.format.splat(),
         winston.format.json()
@@ -45,9 +43,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 // ----------------- Security Middleware -----------------
-app.use(helmet({
-    contentSecurityPolicy: false,
-}));
+app.use(helmet({ contentSecurityPolicy: false }));
 
 // ----------------- Create uploads directory -----------------
 if (!fs.existsSync('./uploads')) {
@@ -55,11 +51,9 @@ if (!fs.existsSync('./uploads')) {
     logger.info('Created uploads directory');
 }
 
-// ----------------- Multer Configuration for File Uploads -----------------
+// ----------------- Multer Configuration -----------------
 const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, './uploads/');
-    },
+    destination: (req, file, cb) => cb(null, './uploads/'),
     filename: (req, file, cb) => {
         const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9) + path.extname(file.originalname);
         cb(null, uniqueName);
@@ -68,12 +62,11 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage: storage,
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+    limits: { fileSize: 10 * 1024 * 1024 },
     fileFilter: (req, file, cb) => {
         const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx|txt|zip|rar/;
         const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
         const mimetype = allowedTypes.test(file.mimetype);
-        
         if (extname && mimetype) {
             return cb(null, true);
         } else {
@@ -87,7 +80,7 @@ const dbConnectionString = process.env.MONGODB_URI;
 
 // ----------------- Middleware -----------------
 app.use(express.static('Public'));
-app.use('/uploads', express.static('uploads')); // Serve uploaded files
+app.use('/uploads', express.static('uploads'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.set('view engine', 'ejs');
@@ -157,8 +150,10 @@ const userSchema = new mongoose.Schema({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
+    bio: { type: String, maxlength: 500, default: '' },
     skillsTeaching: [String],
-    skillsLearning: [String]
+    skillsLearning: [String],
+    createdAt: { type: Date, default: Date.now }
 });
 const User = mongoose.model('User', userSchema);
 
@@ -179,23 +174,6 @@ const Message = mongoose.model('Message', messageSchema);
 // ----------------- Gemini AI Setup -----------------
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-// ----------------- DB Connection -----------------
-mongoose.connect(dbConnectionString, {
-    serverSelectionTimeoutMS: 60000,
-    socketTimeoutMS: 45000,
-    family: 4
-})
-    .then(() => {
-        logger.info("✅ Successfully connected to MongoDB Atlas!");
-        server.listen(3000, () => {
-            logger.info("🚀 Server running on http://localhost:3000");
-        });
-    })
-    .catch(err => {
-        logger.error("❌ MongoDB connection error", { error: err.message, stack: err.stack });
-        process.exit(1);
-    });
-
 // ----------------- Auth Middleware -----------------
 const requireLogin = (req, res, next) => {
     if (!req.session.userId) {
@@ -205,32 +183,27 @@ const requireLogin = (req, res, next) => {
     next();
 };
 
-// ----------------- Socket.io with Security -----------------
+// ----------------- Socket.io -----------------
 io.on('connection', (socket) => {
     logger.info('User connected', { socketId: socket.id });
 
     socket.on('join_room', async (data) => {
         try {
             const { roomId, userId } = data;
-
             const [user1Id, user2Id] = roomId.split('_');
             if (userId.toString() !== user1Id && userId.toString() !== user2Id) {
-                logger.warn('Unauthorized room access attempt', { userId, roomId, socketId: socket.id });
-                return socket.emit('error', 'Unauthorized access to this room');
+                logger.warn('Unauthorized room access', { userId, roomId });
+                return socket.emit('error', 'Unauthorized');
             }
-
             socket.join(roomId);
-            logger.info('User joined room', { userId, roomId });
-
             await Message.updateMany(
                 { roomId, receiverId: new mongoose.Types.ObjectId(userId), read: false },
                 { $set: { read: true } }
             );
-
             const messages = await Message.find({ roomId }).sort({ timestamp: 1 }).limit(50);
             socket.emit('load_messages', messages);
         } catch (error) {
-            logger.error('Join room error', { error: error.message, stack: error.stack });
+            logger.error('Join room error', { error: error.message });
             socket.emit('error', 'Failed to join room');
         }
     });
@@ -238,19 +211,14 @@ io.on('connection', (socket) => {
     socket.on('send_message', async (data) => {
         try {
             const { roomId, senderId, senderName, receiverId, message, fileUrl, fileName, fileSize } = data;
-
             const [user1Id, user2Id] = roomId.split('_');
             if (senderId.toString() !== user1Id && senderId.toString() !== user2Id) {
-                logger.warn('Unauthorized message send attempt', { senderId, roomId });
                 return socket.emit('error', 'Unauthorized');
             }
-
             const sanitizedMessage = message ? sanitizeInput(message) : '';
             if (sanitizedMessage.length > 1000) {
-                logger.warn('Invalid message attempt', { senderId, messageLength: sanitizedMessage.length });
                 return socket.emit('error', 'Invalid message');
             }
-
             const newMessage = new Message({
                 roomId,
                 senderId: new mongoose.Types.ObjectId(senderId),
@@ -263,19 +231,14 @@ io.on('connection', (socket) => {
                 read: false
             });
             await newMessage.save();
-
-            logger.info('Message sent', { senderId, receiverId, roomId, hasFile: !!fileUrl });
-
             io.to(roomId).emit('receive_message', {
                 senderName: sanitizeInput(senderName),
                 message: sanitizedMessage,
                 timestamp: newMessage.timestamp,
-                fileUrl,
-                fileName,
-                fileSize
+                fileUrl, fileName, fileSize
             });
         } catch (error) {
-            logger.error('Send message error', { error: error.message, stack: error.stack });
+            logger.error('Send message error', { error: error.message });
             socket.emit('error', 'Failed to send message');
         }
     });
@@ -286,44 +249,30 @@ io.on('connection', (socket) => {
 });
 
 // ----------------- Routes -----------------
-// CHANGED: Root route now renders homepage
 app.get('/', (req, res) => {
-    // If user is logged in, redirect to dashboard
-    if (req.session.userId) {
-        return res.redirect('/dashboard');
-    }
+    if (req.session.userId) return res.redirect('/dashboard');
     res.render('index');
 });
 
 app.get('/about', (req, res) => res.render('about'));
-
 app.get('/register', (req, res) => res.render('register', { error: null }));
 
 app.post('/register', authLimiter, async (req, res) => {
     try {
         const { name, email, password } = req.body;
-
         if (!name || !email || !password) {
-            logger.warn('Registration attempt with missing fields', { email });
             return res.render('register', { error: 'All fields are required.' });
         }
-
         if (!validator.isEmail(email)) {
-            logger.warn('Registration attempt with invalid email', { email });
             return res.render('register', { error: 'Invalid email address.' });
         }
-
         if (password.length < 8) {
-            logger.warn('Registration attempt with weak password', { email });
             return res.render('register', { error: 'Password must be at least 8 characters long.' });
         }
-
         const existingUser = await User.findOne({ email: email.toLowerCase() });
         if (existingUser) {
-            logger.warn('Registration attempt with existing email', { email });
-            return res.render('register', { error: 'An account with this email already exists.' });
+            return res.render('register', { error: 'Email already exists.' });
         }
-
         const hashedPassword = await bcrypt.hash(password, 12);
         const user = new User({ 
             name: sanitizeInput(name), 
@@ -331,12 +280,11 @@ app.post('/register', authLimiter, async (req, res) => {
             password: hashedPassword 
         });
         await user.save();
-        
-        logger.info('New user registered', { email: email.toLowerCase(), userId: user._id });
+        logger.info('New user registered', { email: user.email });
         res.redirect('/login');
     } catch (error) {
-        logger.error('Registration error', { error: error.message, stack: error.stack });
-        res.render('register', { error: 'Registration failed. Please try again.' });
+        logger.error('Registration error', { error: error.message });
+        res.render('register', { error: 'Registration failed.' });
     }
 });
 
@@ -345,52 +293,41 @@ app.get('/login', (req, res) => res.render('login', { error: null }));
 app.post('/login', authLimiter, async (req, res) => {
     try {
         const { email, password } = req.body;
-
         if (!email || !password) {
-            logger.warn('Login attempt with missing credentials');
-            return res.render('login', { error: 'Email and password are required.' });
+            return res.render('login', { error: 'Email and password required.' });
         }
-
         const user = await User.findOne({ email: email.toLowerCase() });
         if (!user) {
-            logger.warn('Login attempt with non-existent email', { email });
-            return res.render('login', { error: 'Invalid email or password.' });
+            return res.render('login', { error: 'Invalid credentials.' });
         }
-
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            logger.warn('Login attempt with incorrect password', { email });
-            return res.render('login', { error: 'Invalid email or password.' });
+            return res.render('login', { error: 'Invalid credentials.' });
         }
-
         req.session.userId = user._id;
-        logger.info('User logged in', { email: email.toLowerCase(), userId: user._id });
+        logger.info('User logged in', { userId: user._id });
         res.redirect('/dashboard');
     } catch (error) {
-        logger.error('Login error', { error: error.message, stack: error.stack });
-        res.render('login', { error: 'Login failed. Please try again.' });
+        logger.error('Login error', { error: error.message });
+        res.render('login', { error: 'Login failed.' });
     }
 });
 
 app.get('/dashboard', requireLogin, async (req, res) => {
     try {
         const user = await User.findById(req.session.userId);
-        if (!user) {
-            logger.warn('Dashboard access with invalid session', { userId: req.session.userId });
-            return res.redirect('/login');
-        }
+        if (!user) return res.redirect('/login');
 
         const potentialSwaps = await User.find({
             _id: { $ne: user._id },
             skillsTeaching: { $in: user.skillsLearning }
-        });
+        }).limit(10);
 
         const unreadCount = await Message.countDocuments({
             receiverId: user._id,
             read: false
         });
 
-        logger.info('Dashboard accessed', { userId: user._id });
         res.render('dashboard', { 
             user, 
             swaps: potentialSwaps,
@@ -399,55 +336,115 @@ app.get('/dashboard', requireLogin, async (req, res) => {
         });
     } catch (error) {
         logger.error('Dashboard error', { error: error.message, userId: req.session.userId });
-        res.send("Error loading dashboard.");
+        res.status(500).send("Error loading dashboard");
     }
 });
 
-// ----------------- Messages Inbox -----------------
+// ----------------- Profile Routes -----------------
+app.get('/profile/edit', requireLogin, async (req, res) => {
+    try {
+        const user = await User.findById(req.session.userId);
+        if (!user) return res.redirect('/login');
+
+        const unreadCount = await Message.countDocuments({
+            receiverId: user._id,
+            read: false
+        });
+
+        res.render('edit-profile', { 
+            user, unreadCount,
+            msg: req.query.msg || null,
+            error: false
+        });
+    } catch (error) {
+        logger.error('Edit profile error', { error: error.message });
+        res.redirect('/dashboard?msg=Error loading edit page');
+    }
+});
+
+app.post('/profile/update', requireLogin, async (req, res) => {
+    try {
+        const { name, bio } = req.body;
+        const userId = req.session.userId;
+
+        if (!name || name.trim().length === 0) {
+            return res.redirect('/profile/edit?msg=Name cannot be empty');
+        }
+        if (name.trim().length > 100) {
+            return res.redirect('/profile/edit?msg=Name is too long');
+        }
+        if (bio && bio.length > 500) {
+            return res.redirect('/profile/edit?msg=Bio is too long');
+        }
+
+        await User.findByIdAndUpdate(userId, {
+            name: sanitizeInput(name),
+            bio: bio ? sanitizeInput(bio) : ''
+        });
+
+        logger.info('Profile updated', { userId });
+        res.redirect(`/profile/${userId}`);
+    } catch (error) {
+        logger.error('Profile update error', { error: error.message });
+        res.redirect('/profile/edit?msg=Error updating profile');
+    }
+});
+
+app.get('/profile/:userId', requireLogin, async (req, res) => {
+    try {
+        const currentUser = await User.findById(req.session.userId);
+        if (!mongoose.Types.ObjectId.isValid(req.params.userId)) {
+            return res.redirect('/dashboard?msg=Invalid user');
+        }
+        const profileUser = await User.findById(req.params.userId);
+        if (!profileUser) {
+            return res.redirect('/dashboard?msg=User not found');
+        }
+
+        const isOwnProfile = currentUser._id.toString() === profileUser._id.toString();
+        const unreadCount = await Message.countDocuments({
+            receiverId: currentUser._id,
+            read: false
+        });
+
+        res.render('profile', { currentUser, profileUser, isOwnProfile, unreadCount });
+    } catch (error) {
+        logger.error('Profile view error', { error: error.message });
+        res.redirect('/dashboard?msg=Error loading profile');
+    }
+});
+
+app.get('/users/browse', requireLogin, async (req, res) => {
+    try {
+        const currentUser = await User.findById(req.session.userId);
+        const users = await User.find({ _id: { $ne: currentUser._id } }).limit(50);
+        const unreadCount = await Message.countDocuments({
+            receiverId: currentUser._id,
+            read: false
+        });
+        res.render('browse-users', { currentUser, users, unreadCount });
+    } catch (error) {
+        logger.error('Browse users error', { error: error.message });
+        res.redirect('/dashboard?msg=Error loading users');
+    }
+});
+
+// ----------------- Messages -----------------
 app.get('/messages', requireLogin, async (req, res) => {
     try {
         const user = await User.findById(req.session.userId);
-
         const messages = await Message.aggregate([
-            {
-                $match: {
-                    $or: [
-                        { senderId: user._id },
-                        { receiverId: user._id }
-                    ]
-                }
-            },
-            { $sort: { timestamp: -1 } },
-            {
-                $group: {
-                    _id: '$roomId',
-                    lastMessage: { $first: '$message' },
-                    lastTimestamp: { $first: '$timestamp' },
-                    otherUserId: {
-                        $first: {
-                            $cond: [
-                                { $eq: ['$senderId', user._id] },
-                                '$receiverId',
-                                '$senderId'
-                            ]
-                        }
-                    },
-                    otherUserName: { $first: '$senderName' },
-                    unreadCount: {
-                        $sum: {
-                            $cond: [
-                                { $and: [
-                                    { $eq: ['$receiverId', user._id] },
-                                    { $eq: ['$read', false] }
-                                ]},
-                                1,
-                                0
-                            ]
-                        }
-                    }
-                }
-            },
-            { $sort: { lastTimestamp: -1 } }
+            { $match: { $or: [{ senderId: user._id }, { receiverId: user._id }] }},
+            { $sort: { timestamp: -1 }},
+            { $group: {
+                _id: '$roomId',
+                lastMessage: { $first: '$message' },
+                lastTimestamp: { $first: '$timestamp' },
+                otherUserId: { $first: { $cond: [{ $eq: ['$senderId', user._id] }, '$receiverId', '$senderId'] }},
+                otherUserName: { $first: '$senderName' },
+                unreadCount: { $sum: { $cond: [{ $and: [{ $eq: ['$receiverId', user._id] }, { $eq: ['$read', false] }]}, 1, 0] }}
+            }},
+            { $sort: { lastTimestamp: -1 }}
         ]);
 
         const conversations = await Promise.all(messages.map(async (msg) => {
@@ -455,15 +452,10 @@ app.get('/messages', requireLogin, async (req, res) => {
             return { ...msg, otherUser };
         }));
 
-        const unreadCount = await Message.countDocuments({
-            receiverId: user._id,
-            read: false
-        });
-
-        logger.info('Messages page accessed', { userId: user._id, conversationCount: conversations.length });
+        const unreadCount = await Message.countDocuments({ receiverId: user._id, read: false });
         res.render('messages', { user, conversations, unreadCount });
     } catch (error) {
-        logger.error('Messages error', { error: error.message, userId: req.session.userId });
+        logger.error('Messages error', { error: error.message });
         res.redirect('/dashboard?msg=Error loading messages');
     }
 });
@@ -471,46 +463,26 @@ app.get('/messages', requireLogin, async (req, res) => {
 app.get('/chat/:userId', requireLogin, async (req, res) => {
     try {
         const currentUser = await User.findById(req.session.userId);
-        
         if (!mongoose.Types.ObjectId.isValid(req.params.userId)) {
-            logger.warn('Chat access with invalid userId', { userId: req.params.userId });
             return res.redirect('/dashboard?msg=Invalid user');
         }
-
         const otherUser = await User.findById(req.params.userId);
-        if (!otherUser) {
-            logger.warn('Chat access with non-existent user', { userId: req.params.userId });
-            return res.redirect('/dashboard?msg=User not found');
-        }
+        if (!otherUser) return res.redirect('/dashboard?msg=User not found');
 
         const roomId = [currentUser._id, otherUser._id].sort().join('_');
-
-        const unreadCount = await Message.countDocuments({
-            receiverId: currentUser._id,
-            read: false
-        });
-
-        logger.info('Chat opened', { currentUserId: currentUser._id, otherUserId: otherUser._id, roomId });
+        const unreadCount = await Message.countDocuments({ receiverId: currentUser._id, read: false });
         res.render('chat', { currentUser, otherUser, roomId, unreadCount });
     } catch (error) {
-        logger.error('Chat error', { error: error.message, userId: req.session.userId });
+        logger.error('Chat error', { error: error.message });
         res.redirect('/dashboard?msg=Error loading chat');
     }
 });
 
-// ----------------- File Upload Route -----------------
 app.post('/upload-file', requireLogin, upload.single('file'), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ error: 'No file uploaded' });
         }
-
-        logger.info('File uploaded', { 
-            userId: req.session.userId, 
-            filename: req.file.originalname,
-            size: req.file.size 
-        });
-
         res.json({
             success: true,
             filename: req.file.filename,
@@ -519,7 +491,7 @@ app.post('/upload-file', requireLogin, upload.single('file'), async (req, res) =
             path: `/uploads/${req.file.filename}`
         });
     } catch (error) {
-        logger.error('File upload error', { error: error.message, userId: req.session.userId });
+        logger.error('File upload error', { error: error.message });
         res.status(500).json({ error: 'File upload failed' });
     }
 });
@@ -531,32 +503,21 @@ app.post('/skills/teaching/add', requireLogin, async (req, res) => {
         const userId = req.session.userId;
 
         if (!skill || !skill.trim()) {
-            logger.warn('Add teaching skill with empty value', { userId });
-            return res.redirect('/dashboard?msg=Please enter a skill name.');
+            return res.redirect('/dashboard?msg=Please enter a skill name');
         }
-
         const trimmedSkill = skill.trim();
-        
         if (!isValidSkillName(trimmedSkill)) {
-            logger.warn('Add teaching skill with invalid characters', { userId, skill: trimmedSkill });
-            return res.redirect('/dashboard?msg=Skill name contains invalid characters.');
+            return res.redirect('/dashboard?msg=Invalid skill name');
         }
-
         const user = await User.findById(userId);
         if (user.skillsTeaching.length >= 5) {
-            logger.warn('Add teaching skill exceeded limit', { userId });
-            return res.redirect('/dashboard?msg=Maximum 5 teaching skills allowed.');
+            return res.redirect('/dashboard?msg=Max 5 teaching skills allowed');
         }
-
-        await User.findByIdAndUpdate(userId, { 
-            $addToSet: { skillsTeaching: trimmedSkill } 
-        });
-        
-        logger.info('Teaching skill added', { userId, skill: trimmedSkill });
-        res.redirect('/dashboard?msg=Teaching skill added successfully!');
+        await User.findByIdAndUpdate(userId, { $addToSet: { skillsTeaching: trimmedSkill } });
+        res.redirect('/dashboard?msg=Teaching skill added');
     } catch (error) {
-        logger.error('Add teaching skill error', { error: error.message, userId: req.session.userId });
-        res.redirect('/dashboard?msg=Error adding teaching skill.');
+        logger.error('Add teaching skill error', { error: error.message });
+        res.redirect('/dashboard?msg=Error adding skill');
     }
 });
 
@@ -566,98 +527,62 @@ app.post('/skills/learning/add', requireLogin, async (req, res) => {
         const userId = req.session.userId;
 
         if (!skill || !skill.trim()) {
-            logger.warn('Add learning skill with empty value', { userId });
-            return res.redirect('/dashboard?msg=Please enter a skill name.');
+            return res.redirect('/dashboard?msg=Please enter a skill name');
         }
-
         const trimmedSkill = skill.trim();
-        
         if (!isValidSkillName(trimmedSkill)) {
-            logger.warn('Add learning skill with invalid characters', { userId, skill: trimmedSkill });
-            return res.redirect('/dashboard?msg=Skill name contains invalid characters.');
+            return res.redirect('/dashboard?msg=Invalid skill name');
         }
-
         const user = await User.findById(userId);
         if (user.skillsLearning.length >= 5) {
-            logger.warn('Add learning skill exceeded limit', { userId });
-            return res.redirect('/dashboard?msg=Maximum 5 learning skills allowed.');
+            return res.redirect('/dashboard?msg=Max 5 learning skills allowed');
         }
-
-        await User.findByIdAndUpdate(userId, { 
-            $addToSet: { skillsLearning: trimmedSkill } 
-        });
-        
-        logger.info('Learning skill added', { userId, skill: trimmedSkill });
-        res.redirect('/dashboard?msg=Learning skill added successfully!');
+        await User.findByIdAndUpdate(userId, { $addToSet: { skillsLearning: trimmedSkill } });
+        res.redirect('/dashboard?msg=Learning skill added');
     } catch (error) {
-        logger.error('Add learning skill error', { error: error.message, userId: req.session.userId });
-        res.redirect('/dashboard?msg=Error adding learning skill.');
+        logger.error('Add learning skill error', { error: error.message });
+        res.redirect('/dashboard?msg=Error adding skill');
     }
 });
 
 app.post('/skills/teaching/remove', requireLogin, async (req, res) => {
     try {
         const { skill } = req.body;
-        const userId = req.session.userId;
-
-        if (!skill) {
-            logger.warn('Remove teaching skill with no skill selected', { userId });
-            return res.redirect('/dashboard?msg=No skill selected to remove.');
-        }
-
-        await User.findByIdAndUpdate(userId, { 
-            $pull: { skillsTeaching: skill } 
-        });
-        
-        logger.info('Teaching skill removed', { userId, skill });
-        res.redirect('/dashboard?msg=Teaching skill removed successfully!');
+        if (!skill) return res.redirect('/dashboard?msg=No skill selected');
+        await User.findByIdAndUpdate(req.session.userId, { $pull: { skillsTeaching: skill } });
+        res.redirect('/dashboard?msg=Teaching skill removed');
     } catch (error) {
-        logger.error('Remove teaching skill error', { error: error.message, userId: req.session.userId });
-        res.redirect('/dashboard?msg=Error removing teaching skill.');
+        logger.error('Remove teaching skill error', { error: error.message });
+        res.redirect('/dashboard?msg=Error removing skill');
     }
 });
 
 app.post('/skills/learning/remove', requireLogin, async (req, res) => {
     try {
         const { skill } = req.body;
-        const userId = req.session.userId;
-
-        if (!skill) {
-            logger.warn('Remove learning skill with no skill selected', { userId });
-            return res.redirect('/dashboard?msg=No skill selected to remove.');
-        }
-
-        await User.findByIdAndUpdate(userId, { 
-            $pull: { skillsLearning: skill } 
-        });
-        
-        logger.info('Learning skill removed', { userId, skill });
-        res.redirect('/dashboard?msg=Learning skill removed successfully!');
+        if (!skill) return res.redirect('/dashboard?msg=No skill selected');
+        await User.findByIdAndUpdate(req.session.userId, { $pull: { skillsLearning: skill } });
+        res.redirect('/dashboard?msg=Learning skill removed');
     } catch (error) {
-        logger.error('Remove learning skill error', { error: error.message, userId: req.session.userId });
-        res.redirect('/dashboard?msg=Error removing learning skill.');
+        logger.error('Remove learning skill error', { error: error.message });
+        res.redirect('/dashboard?msg=Error removing skill');
     }
 });
 
-// ----------------- SEARCH ROUTE - BIDIRECTIONAL -----------------
+// ----------------- SEARCH ROUTE -----------------
 app.get('/search/skills', requireLogin, async (req, res) => {
     try {
         const { query } = req.query;
         const currentUserId = req.session.userId;
         
         if (!query || query.trim() === '') {
-            logger.warn('Search with empty query', { userId: currentUserId });
-            return res.json({ users: [], count: 0, message: 'Please enter a skill to search' });
+            return res.json({ users: [], count: 0, message: 'Please enter a skill' });
         }
 
         const sanitizedQuery = sanitizeInput(query);
-        
         if (sanitizedQuery.length > 50) {
-            logger.warn('Search query too long', { userId: currentUserId, queryLength: sanitizedQuery.length });
-            return res.status(400).json({ error: 'Search query is too long' });
+            return res.status(400).json({ error: 'Query too long' });
         }
-
-        logger.info('Skill search started', { userId: currentUserId, query: sanitizedQuery });
 
         const users = await User.find({
             _id: { $ne: currentUserId },
@@ -669,73 +594,63 @@ app.get('/search/skills', requireLogin, async (req, res) => {
         .select('name skillsTeaching skillsLearning')
         .limit(20);
 
-        logger.info('Search completed', { userId: currentUserId, resultsCount: users.length });
-
-        res.json({ 
-            users: users,
-            count: users.length,
-            query: sanitizedQuery
-        });
-
+        res.json({ users, count: users.length, query: sanitizedQuery });
     } catch (error) {
-        logger.error('Search error', { error: error.message, userId: req.session.userId });
-        res.status(500).json({ error: 'Search failed. Please try again.' });
+        logger.error('Search error', { error: error.message });
+        res.status(500).json({ error: 'Search failed' });
     }
 });
 
 app.get('/logout', (req, res) => {
-    const userId = req.session.userId;
     req.session.destroy(err => {
-        if (err) {
-            logger.error('Logout error', { error: err.message, userId });
-            return res.redirect('/dashboard');
-        }
-        logger.info('User logged out', { userId });
+        if (err) return res.redirect('/dashboard');
         res.redirect('/login');
     });
 });
 
-// ----------------- Gemini AI Assistant -----------------
+// ----------------- Gemini AI -----------------
 app.post("/ai/gemini", requireLogin, aiLimiter, async (req, res) => {
     try {
         const { prompt } = req.body;
-        const userId = req.session.userId;
-
         if (!prompt || prompt.trim() === "") {
-            logger.warn('AI request with empty prompt', { userId });
-            return res.status(400).json({ error: "Prompt is required" });
+            return res.status(400).json({ error: "Prompt required" });
         }
-
         const sanitizedPrompt = sanitizeInput(prompt);
-        
         if (sanitizedPrompt.length > 500) {
-            logger.warn('AI request with prompt too long', { userId, promptLength: sanitizedPrompt.length });
-            return res.status(400).json({ error: "Prompt is too long (max 500 characters)" });
+            return res.status(400).json({ error: "Prompt too long" });
         }
-
-        logger.info('Gemini AI request started', { userId, promptLength: sanitizedPrompt.length });
-
         const model = genAI.getGenerativeModel({ model: "gemini-pro" });
         const result = await model.generateContent(sanitizedPrompt);
-        const response = await result.response;
-        const text = response.text();
-
-        logger.info('Gemini AI request completed', { userId });
+        const text = result.response.text();
         res.json({ reply: text });
     } catch (err) {
-        logger.error("Gemini Error", { error: err.message, userId: req.session.userId });
-        res.json({ reply: "⚠️ AI is unavailable right now." });
+        logger.error("Gemini Error", { error: err.message });
+        res.json({ reply: "⚠️ AI unavailable" });
     }
 });
 
-// ----------------- 404 Handler -----------------
 app.use((req, res) => {
-    logger.warn('404 - Page not found', { path: req.path, ip: req.ip });
     res.status(404).send('Page not found');
 });
 
-// ----------------- Error Handler -----------------
 app.use((err, req, res, next) => {
-    logger.error('Server error', { error: err.message, stack: err.stack, path: req.path });
+    logger.error('Server error', { error: err.message });
     res.status(500).send('Something went wrong!');
+});
+
+// ----------------- DB Connection & Start Server -----------------
+mongoose.connect(dbConnectionString, {
+    serverSelectionTimeoutMS: 60000,
+    socketTimeoutMS: 45000,
+    family: 4
+})
+.then(() => {
+    logger.info("✅ Connected to MongoDB");
+    server.listen(3000, () => {
+        logger.info("🚀 Server running on http://localhost:3000");
+    });
+})
+.catch(err => {
+    logger.error("❌ MongoDB error", { error: err.message });
+    process.exit(1);
 });
