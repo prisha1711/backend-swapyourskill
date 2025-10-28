@@ -254,7 +254,16 @@ app.get('/', (req, res) => {
     res.render('index');
 });
 
-app.get('/about', (req, res) => res.render('about'));
+app.get('/about', (req, res) => {
+    try {
+        logger.info('About page accessed');
+        res.render('about');
+    } catch (error) {
+        logger.error('About page error', { error: error.message, stack: error.stack });
+        res.status(500).send(`Error loading about page: ${error.message}`);
+    }
+});
+
 app.get('/register', (req, res) => res.render('register', { error: null }));
 
 app.post('/register', authLimiter, async (req, res) => {
@@ -629,13 +638,21 @@ app.post("/ai/gemini", requireLogin, aiLimiter, async (req, res) => {
     }
 });
 
+// ----------------- 404 Handler -----------------
 app.use((req, res) => {
+    logger.warn('404 Not Found', { path: req.path, ip: req.ip });
     res.status(404).send('Page not found');
 });
 
+// ----------------- Error Handler -----------------
 app.use((err, req, res, next) => {
-    logger.error('Server error', { error: err.message });
-    res.status(500).send('Something went wrong!');
+    logger.error('Server error', { 
+        error: err.message, 
+        stack: err.stack,
+        path: req.path,
+        method: req.method
+    });
+    res.status(500).send(`Something went wrong! Error: ${err.message}`);
 });
 
 // ----------------- DB Connection & Start Server -----------------
