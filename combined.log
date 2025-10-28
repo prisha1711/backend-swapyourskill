@@ -251,3 +251,76 @@
 {"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-13 20:46:32"}
 {"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 20:47:04","userId":"68ded72695a527d72d261525"}
 {"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 20:48:47","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"Ga27bMFJhx7gryC4AAAB","timestamp":"2025-10-13 21:08:52"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"Ga27bMFJhx7gryC4AAAB","timestamp":"2025-10-13 21:09:16"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-13 21:13:54"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-13 21:13:54"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:15:52","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"60FmiMI3_Ou3BDuWAAAB","timestamp":"2025-10-13 21:16:40"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"60FmiMI3_Ou3BDuWAAAB","timestamp":"2025-10-13 21:17:01"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:18:19","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"K55UMJpDFCvup3tFAAAD","timestamp":"2025-10-13 21:18:55"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"K55UMJpDFCvup3tFAAAD","timestamp":"2025-10-13 21:18:57"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"wiaeqwui70E0HkJEAAAF","timestamp":"2025-10-13 21:19:20"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"wiaeqwui70E0HkJEAAAF","timestamp":"2025-10-13 21:19:23"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:22:55","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:24:04","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"wSVYYP8-5UAaioqdAAAH","timestamp":"2025-10-13 21:24:35"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"wSVYYP8-5UAaioqdAAAH","timestamp":"2025-10-13 21:24:46"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"tVD5UoTo7rT5Z7kYAAAJ","timestamp":"2025-10-13 21:25:01"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"tVD5UoTo7rT5Z7kYAAAJ","timestamp":"2025-10-13 21:25:06"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"G7Y5NwSt4i_LfyDqAAAL","timestamp":"2025-10-13 21:25:09"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"G7Y5NwSt4i_LfyDqAAAL","timestamp":"2025-10-13 21:25:11"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"Grd31fANcDzpI60QAAAN","timestamp":"2025-10-13 21:25:13"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"Grd31fANcDzpI60QAAAN","timestamp":"2025-10-13 21:25:17"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"d1ArgaLN0rJpkLj-AAAP","timestamp":"2025-10-13 21:25:28"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"d1ArgaLN0rJpkLj-AAAP","timestamp":"2025-10-13 21:25:47"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"oRDkH2fbwH6_iDa_AAAR","timestamp":"2025-10-13 21:26:45"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"oRDkH2fbwH6_iDa_AAAR","timestamp":"2025-10-13 21:26:46"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"iX1FyV1GMfsXypdzAAAT","timestamp":"2025-10-13 21:26:46"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"iX1FyV1GMfsXypdzAAAT","timestamp":"2025-10-13 21:26:47"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-13 21:27:08"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-13 21:27:08"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:27:39","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"eJ6aHg9IFa10q6B7AAAB","timestamp":"2025-10-13 21:28:07"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"eJ6aHg9IFa10q6B7AAAB","timestamp":"2025-10-13 21:28:19"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-13 21:29:51"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-13 21:29:51"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:31:19","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"xGdcrd1YDQYAkyOnAAAB","timestamp":"2025-10-13 21:31:47"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"xGdcrd1YDQYAkyOnAAAB","timestamp":"2025-10-13 21:31:55"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-13 21:33:54","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-16 12:24:13"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-16 12:24:13"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-16 12:24:48","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"44eoEAEI_YoRTwJmAAAB","timestamp":"2025-10-16 12:24:59"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"44eoEAEI_YoRTwJmAAAB","timestamp":"2025-10-16 12:25:11"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-16 12:25:35","userId":"68ded72695a527d72d261525"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"ptjbk0_D1iS4Pio4AAAD","timestamp":"2025-10-16 12:25:41"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"ptjbk0_D1iS4Pio4AAAD","timestamp":"2025-10-16 12:25:58"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-18 23:44:06"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-18 23:44:06"}
+{"error":"Failed to lookup view \"about\" in views directory \"C:\\Users\\PRACHI\\OneDrive\\Documents\\2025-26\\WEB DEVELOPMENT\\SEM-3\\flexi mini project\\views\"","level":"error","message":"Server error","service":"skill-swap-app","timestamp":"2025-10-18 23:44:13"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-18 23:49:22"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-18 23:49:22"}
+{"error":"Failed to lookup view \"about\" in views directory \"C:\\Users\\PRACHI\\OneDrive\\Documents\\2025-26\\WEB DEVELOPMENT\\SEM-3\\flexi mini project\\views\"","level":"error","message":"Server error","service":"skill-swap-app","timestamp":"2025-10-18 23:49:28"}
+{"error":"Failed to lookup view \"about\" in views directory \"C:\\Users\\PRACHI\\OneDrive\\Documents\\2025-26\\WEB DEVELOPMENT\\SEM-3\\flexi mini project\\views\"","level":"error","message":"Server error","service":"skill-swap-app","timestamp":"2025-10-18 23:49:35"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-18 23:55:15"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-18 23:55:15"}
+{"level":"info","message":"About page accessed","service":"skill-swap-app","timestamp":"2025-10-18 23:56:34"}
+{"level":"info","message":"✅ Connected to MongoDB","service":"skill-swap-app","timestamp":"2025-10-20 16:41:31"}
+{"level":"info","message":"🚀 Server running on http://localhost:3000","service":"skill-swap-app","timestamp":"2025-10-20 16:41:31"}
+{"ip":"::1","level":"warn","message":"404 Not Found","path":"/favicon.ico","service":"skill-swap-app","timestamp":"2025-10-20 16:41:35"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-20 16:41:54","userId":"68ded72695a527d72d261525"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"Lvj893Sd8by97fg_AAAB","timestamp":"2025-10-20 16:42:11"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"Lvj893Sd8by97fg_AAAB","timestamp":"2025-10-20 16:42:16"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"dNNa5hdOxx6avoQcAAAD","timestamp":"2025-10-20 16:42:17"}
+{"level":"info","message":"User logged in","service":"skill-swap-app","timestamp":"2025-10-20 16:43:07","userId":"68df6461c44d11e2800d2a3d"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"XXMla60cdKzEavszAAAF","timestamp":"2025-10-20 16:43:17"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"XXMla60cdKzEavszAAAF","timestamp":"2025-10-20 16:43:22"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"DimVKINqaC2Ke1tXAAAH","timestamp":"2025-10-20 16:43:26"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"DimVKINqaC2Ke1tXAAAH","timestamp":"2025-10-20 16:43:32"}
+{"level":"info","message":"User connected","service":"skill-swap-app","socketId":"tK-3rDN52h27ZXqjAAAJ","timestamp":"2025-10-20 16:43:57"}
+{"error":"[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent: [404 Not Found] models/gemini-pro is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.","level":"error","message":"Gemini Error","service":"skill-swap-app","timestamp":"2025-10-20 16:44:14"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"dNNa5hdOxx6avoQcAAAD","timestamp":"2025-10-20 16:44:23"}
+{"level":"info","message":"User disconnected","service":"skill-swap-app","socketId":"tK-3rDN52h27ZXqjAAAJ","timestamp":"2025-10-20 16:44:24"}
